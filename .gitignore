@@ -1,0 +1,15 @@
+# Patient-level data and exact results never enter version control
+/data/
+/results/
+*.csv
+*.maf
+*.seg
+data_mutations*
+data_CNA*
+genomic_information*
+.synapseConfig
+.Renviron
+.Rhistory
+.RData
+.Rproj.user/
+.DS_Store

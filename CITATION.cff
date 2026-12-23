@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+title: "Delayed entry and tumor-suppressor alterations in real-world prostate cancer data"
+message: "If you use this software, please cite it using these metadata."
+type: software
+authors:
+  - family-names: "Gasga Tehuintle"
+    given-names: "Adrian"
+    orcid: "https://orcid.org/0009-0007-1405-6805"
+license: MIT
+version: 0.3.0
+date-released: "2026-12-22"
+abstract: >-
+  Protocol, code and simulation study to measure how much ignoring delayed entry changes survival
+  estimates in real-world clinico-genomic prostate cancer data. Contains no patient data.
+keywords:
+  - real-world evidence
+  - prostate cancer
+  - left truncation
+  - delayed entry
+  - cancer genomics
+  - survival analysis
