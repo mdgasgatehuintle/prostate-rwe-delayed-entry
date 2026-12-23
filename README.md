@@ -8,6 +8,7 @@ earlier are invisible, so survival looks better than it was. This project measur
 real-world prostate cancer data and tests whether it changes what we conclude about *TP53*, *PTEN* and
 *RB1*.
 
+[![CI](https://github.com/mdgasgatehuintle/prostate-rwe-delayed-entry/actions/workflows/ci.yml/badge.svg)](https://github.com/mdgasgatehuintle/prostate-rwe-delayed-entry/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0b2545.svg)](LICENSE)
 [![R 4.1+](https://img.shields.io/badge/R-4.1%2B-276DC3.svg)](https://www.r-project.org/)
 
