@@ -3,7 +3,11 @@
 If this code cannot recover a known result from the same consortium, its prostate results cannot be
 trusted. This step runs **before** the prostate outcome analysis.
 
-**Status: not run on real data.** The code has been tested on simulated data only.
+**Status:** Estimator positive control (Option 2, authors' de-identified Stage IV CRC table,
+`N = 659`) **verified on 2026-12-22**: `38.1` months unadjusted vs `25.1` months adjusted,
+overestimation **`13.0` months** (95% bootstrap CI `9.2` to `16.1`, `425` deaths, `min_risk_set = 27`;
+published: **`13.0` months**, verdict `REPRODUCED`). Full release-to-cohort replication (Option 1,
+from raw GENIE BPC CRC/NSCLC files) remains pending data access.
 
 ## Targets
 
@@ -47,8 +51,8 @@ Rscript scripts/05_replicate_published.R NSCLC /path/to/NSCLC_release
 script once to see the column names. Then name the entry, time and event columns and the time unit:
 
 ```bash
-Rscript scripts/05_replicate_published.R CRC table.csv
-Rscript scripts/05_replicate_published.R CRC table.csv ENTRY TIME EVENT months
+Rscript scripts/05_replicate_published.R CRC crc_stage_iv_os_dx_data.csv \
+  tt_cpt_report_mos tt_os_dx_mos os_status_dx months
 ```
 
 Option 2 checks the estimators only. Option 1 also checks how the cohort is built from the release, which
