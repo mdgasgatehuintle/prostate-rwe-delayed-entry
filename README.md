@@ -9,6 +9,7 @@ real-world prostate cancer data and tests whether it changes what we conclude ab
 *RB1*.
 
 [![CI](https://github.com/mdgasgatehuintle/prostate-rwe-delayed-entry/actions/workflows/ci.yml/badge.svg)](https://github.com/mdgasgatehuintle/prostate-rwe-delayed-entry/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25554102.svg)](https://doi.org/10.5281/zenodo.25554102)
 [![License: MIT](https://img.shields.io/badge/License-MIT-0b2545.svg)](LICENSE)
 [![R 4.1+](https://img.shields.io/badge/R-4.1%2B-276DC3.svg)](https://www.r-project.org/)
 
@@ -86,4 +87,5 @@ AI assistance is disclosed in [AI_USE_STATEMENT.md](AI_USE_STATEMENT.md).
 ## Author
 
 **Adrian Gasga Tehuintle, MD, MSc** ·
-[ORCID 0009-0007-1405-6805](https://orcid.org/0009-0007-1405-6805)
+[ORCID 0009-0007-1405-6805](https://orcid.org/0009-0007-1405-6805) ·
+Software Archive DOI: [10.5281/zenodo.25554102](https://doi.org/10.5281/zenodo.25554102)
