@@ -17,7 +17,7 @@ shareable_count <- function(n) {
 
 #' All feasibility quantities, in long format: section, item, value, type.
 feasibility_table <- function(cohort) {
-  p <- if (!is.null(cohort$primary)) cohort$primary else cohort$data
+  p <- cohort$primary
   d <- cohort$data
   rows <- list()
   add <- function(section, item, value, type = "count") {
@@ -33,6 +33,11 @@ feasibility_table <- function(cohort) {
   add("Primary cohort", "sequenced after ARPI start", sum(p$entry > 0))
   p_late <- p$entry[p$entry > 0]
   add("Primary cohort", "median delay if late (days)", if (length(p_late)) stats::median(p_late) else NA, "value")
+
+  q <- stats::quantile(p$age_sequencing, c(0.05, 0.5, 0.95), na.rm = TRUE)
+  add("Age at sequencing", "5th percentile", q[1], "value")
+  add("Age at sequencing", "median", q[2], "value")
+  add("Age at sequencing", "95th percentile", q[3], "value")
 
   for (s in sort(unique(d$site))) add("Patients by site", s, sum(d$site == s))
   for (k in 0:2) add("Altered genes", c("none", "one", "two or more")[k + 1], sum(d$n_altered == k))

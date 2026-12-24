@@ -1,7 +1,7 @@
 test_that("each exclusion rule removes exactly the intended patient", {
   cohort <- build_cohort(tiny_release())
   expect_setequal(cohort$data$id, c("OK_EARLY", "OK_LATE"))
-  expect_equal(cohort$attrition$n, c(8, 8, 7, 7, 6, 5, 4, 3, 2))
+  expect_equal(cohort$attrition$n, c(8, 8, 7, 7, 6, 5, 4, 3, 2, 2))
   expect_equal(cohort$notes[["reports_after_death"]], 1)
   expect_equal(cohort$notes[["no_evaluable_sample"]], 1)
   expect_equal(cohort$notes[["never_at_risk_after_entry"]], 1)
@@ -33,7 +33,7 @@ test_that("late specimens enter only the sensitivity genomic subcohort, but alwa
   expect_true("LATE_SPECIMEN" %in% sens_cohort$data$id)
 })
 
-test_that("entry stays anchored to the earliest GENIE report when an earlier panel lacked CNA", {
+test_that("each cohort starts at the report that made the patient eligible for it", {
   src <- tiny_release()
   # Give OK_LATE an earlier SMALL panel report at day 120 (20 days after ARPI start at day 100),
   # before its evaluable LARGE panel report at day 160 (specimen taken at day 60 <= 100).
@@ -47,8 +47,27 @@ test_that("entry stays anchored to the earliest GENIE report when an earlier pan
 
   cohort <- build_cohort(src)
   expect_equal(cohort$primary$entry[cohort$primary$id == "OK_LATE"], 20)
-  expect_equal(cohort$data$entry[cohort$data$id == "OK_LATE"], 20)
+  # The subcohort needs the evaluable report on day 160. Starting at day 120 would credit 40 days in
+  # which the patient could not have died, because dying then means never being in the subcohort.
+  expect_equal(cohort$data$entry[cohort$data$id == "OK_LATE"], 60)
   expect_equal(cohort$notes[["earlier_report_before_evaluable_panel"]], 1)
+})
+
+test_that("follow-up that ends before the evaluable report excludes the patient from the subcohort only", {
+  src <- tiny_release()
+  early_small <- src$panel_test[src$panel_test$record_id == "OK_LATE", ]
+  early_small$cpt_genie_sample_id <- "OK_LATE-T0"
+  early_small$cpt_seq_assay_id <- "SMALL"
+  early_small$dx_cpt_rep_days <- 120
+  src$panel_test <- rbind(early_small, src$panel_test)
+  last <- src$regimen$record_id == "OK_LATE"
+  src$regimen$tt_os_g_days[last] <- 40 # Day 140: after the first report, before the evaluable one.
+  src$regimen$os_g_status[last] <- 0
+
+  cohort <- build_cohort(src)
+  expect_true("OK_LATE" %in% cohort$primary$id)
+  expect_false("OK_LATE" %in% cohort$data$id)
+  expect_equal(cohort$notes[["never_at_risk_after_evaluable_report"]], 1)
 })
 
 test_that("is_stage_iv recognizes AJCC Stage IV substages and rejects Stages I to III", {

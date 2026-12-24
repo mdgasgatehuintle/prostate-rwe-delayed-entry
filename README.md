@@ -13,8 +13,9 @@ real-world prostate cancer data and tests whether it changes what we conclude ab
 [![License: MIT](https://img.shields.io/badge/License-MIT-0b2545.svg)](LICENSE)
 [![R 4.1+](https://img.shields.io/badge/R-4.1%2B-276DC3.svg)](https://www.r-project.org/)
 
-> **Status: protocol and code ready, no real results yet.** Everything shown here comes from simulated
-> data with invented parameters. Data access, feasibility and registration are pending.
+> **Status: protocol and code ready, no prostate results yet.** Everything shown below comes from simulated
+> data with invented parameters. The estimators recovered a published colorectal result
+> ([positive control](docs/REPLICATION.md)). Feasibility and registration are pending.
 
 ![Simulated survival curves, higher when delayed entry is ignored](docs/figures/simulated_curves.png)
 
@@ -71,8 +72,9 @@ Documents: [protocol](docs/PROTOCOL.md) · [registration text](docs/OSF_REGISTRA
 ## Limitations
 
 - Associations are prognostic. They do not show who benefits from an ARPI.
-- The cohort is selected, academic, and sequenced between 2013 and 2018 (adult patients aged 37 to 88
-  years at sequencing in public GENIE BPC Prostate summaries; exact quantiles confirmed at feasibility).
+- The cohort is selected, academic, and sequenced between 2013 and 2018. AACR's
+  [release summary](https://www.aacr.org/wp-content/uploads/2026/03/20260313_Prostate-1.0-public_preview_graphics.pdf)
+  reports ages of 37 to 88 years at sequencing, but the data guide says 18 to 56. To be settled at feasibility.
 - The association between these genes and survival is already published in this same dataset
   ([Cresta Morgado et al. 2026](https://doi.org/10.1158/1538-7445.PROSTATECA26-A013)). The contribution here is
   the size of the delayed-entry bias, and whether it changes that association.
@@ -88,4 +90,4 @@ AI assistance is disclosed in [AI_USE_STATEMENT.md](AI_USE_STATEMENT.md).
 
 **Adrian Gasga Tehuintle, MD, MSc** ·
 [ORCID 0009-0007-1405-6805](https://orcid.org/0009-0007-1405-6805) ·
-Software Archive DOI: [10.5281/zenodo.25554102](https://doi.org/10.5281/zenodo.25554102)
+Archived version 0.3.0: [10.5281/zenodo.25554102](https://doi.org/10.5281/zenodo.25554102)

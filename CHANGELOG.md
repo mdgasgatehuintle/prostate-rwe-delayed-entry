@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.1 - 2026-12-23
+
+- **Fixed immortal time in the genomic subcohort.** 0.3.0 started observation at each patient's first report, even
+  when a later report was the one that made the patient eligible. Entry is now that later report. The primary
+  cohort is unchanged. Any genomic estimate obtained with 0.3.0 must be recomputed.
+- Independence of entry is now also tested in the primary cohort, without gene status, and runs after a NO-GO.
+  Medians of patients sequenced before treatment are reported next to it.
+- Feasibility reports age at sequencing. Two official AACR documents disagree on it, and both are now cited.
+- Corrected what Backenroth et al. 2022 is cited for: entry was not independent in their database.
+- `AI_USE_STATEMENT.md`: reviews that other documents list as pending are marked as pending again.
+- Registration text: the data have been downloaded.
+
 ## 0.3.0 - 2026-12-22
 
 - Decoupled the **Primary Cohort** (Objective 1: absolute survival bias across all eligible sequenced patients)

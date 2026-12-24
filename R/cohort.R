@@ -4,8 +4,9 @@
 #   dated pre-death sequencing report and remained under follow-up after entry. Does not exclude
 #   post-ARPI metastatic biopsies or panels lacking PTEN/RB1 copy-number coverage.
 # - `data` (Objective 2, genomic subcohort): subset of `primary` with a baseline specimen collected
-#   on or before ARPI start and evaluable TP53, PTEN and RB1 status, while keeping `entry` anchored
-#   to the patient's FIRST GENIE sequencing report.
+#   on or before ARPI start and evaluable TP53, PTEN and RB1 status.
+#
+# Each cohort starts observing a patient at the report that made the patient eligible for THAT cohort.
 
 #' First regimen containing an ARPI, for the index cancer.
 first_arpi <- function(regimen) {
@@ -43,9 +44,12 @@ baseline_psa <- function(tumor_marker, ids, start) {
 
 #' Assemble the primary survival cohort and nested genomic subcohort, recording every exclusion.
 #'
-#' Delayed entry: a patient enters GENIE at their earliest sequencing report (`first_cpt_rep_days`).
-#' If that report came after the ARPI started, the patient could not have been observed to die
-#' before it. `entry` is `max(0, first_cpt_rep_days - dx_reg_start_int)` for both cohorts.
+#' Delayed entry: a patient could not have been observed to die before the report that brought them in.
+#' `entry` is `max(0, report day - ARPI start day)`, where the report is
+#'   - primary cohort: the earliest report, since any report is enough to be included;
+#'   - genomic subcohort: the earliest report that is evaluable for the three genes. Using an earlier,
+#'     non-evaluable report would add immortal time: patients who died between the two reports are
+#'     absent from the subcohort, so that interval contains no deaths by construction.
 #'
 #' @return list(primary = Objective 1 data.frame, data = Objective 2 genomic data.frame,
 #'   attrition = data.frame, notes = counts to disclose)
@@ -99,6 +103,7 @@ build_cohort <- function(src, tp53_missense = TRUE, allow_late_specimen = FALSE)
     id = d$record_id,
     site = d$institution,
     age_start = d$age_dx + d$dx_reg_start_int / 365.25,
+    age_sequencing = d$age_dx + d$first_cpt_rep_days / 365.25,
     denovo_stage_iv = as.integer(d$denovo_stage_iv),
     prior_docetaxel = as.integer(d$prior_docetaxel),
     prior_masked = as.integer(d$prior_masked),
@@ -133,16 +138,21 @@ build_cohort <- function(src, tp53_missense = TRUE, allow_late_specimen = FALSE)
   tests <- tests[tests$evaluable, ]
   tests <- tests[order(tests$record_id, tests$dx_cpt_rep_days, tests$cpt_number), ]
   tests <- tests[!duplicated(tests$record_id), ]
-  log_step("TP53, PTEN and RB1 all evaluable (genomic subcohort)", tests$record_id)
+  log_step("TP53, PTEN and RB1 all evaluable", tests$record_id)
 
   genomic <- merge(
     primary,
     tests[, c("record_id", "dx_cpt_rep_days", STUDY$genes, "n_altered")],
     by.x = "id", by.y = "record_id"
   )
-  first_for_gen <- d$first_cpt_rep_days[match(genomic$id, d$record_id)]
-  n_earlier_non_eval <- sum(genomic$dx_cpt_rep_days > first_for_gen)
+  in_d <- match(genomic$id, d$record_id)
+  n_earlier_non_eval <- sum(genomic$dx_cpt_rep_days > d$first_cpt_rep_days[in_d])
+  genomic$entry <- pmax(0, genomic$dx_cpt_rep_days - d$dx_reg_start_int[in_d])
   genomic$dx_cpt_rep_days <- NULL
+  late <- genomic$time <= genomic$entry
+  n_never_at_risk_genomic <- sum(late)
+  genomic <- genomic[!late, ]
+  log_step("Alive and followed after that report (genomic subcohort)", genomic$id)
   stopifnot(!anyDuplicated(genomic$id), all(genomic$time > genomic$entry), all(genomic$entry >= 0))
 
   list(
@@ -154,6 +164,7 @@ build_cohort <- function(src, tp53_missense = TRUE, allow_late_specimen = FALSE)
       never_at_risk_after_entry = n_never_at_risk,
       no_evaluable_sample = n_not_evaluable,
       earlier_report_before_evaluable_panel = n_earlier_non_eval,
+      never_at_risk_after_evaluable_report = n_never_at_risk_genomic,
       earlier_masked_regimen_primary = sum(primary$prior_masked),
       earlier_masked_regimen = sum(genomic$prior_masked)
     )

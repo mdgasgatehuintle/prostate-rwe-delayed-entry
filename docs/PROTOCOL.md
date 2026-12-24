@@ -45,9 +45,11 @@ health records with PRISSMM. Access and terms: [DATA_ACCESS.md](DATA_ACCESS.md).
 
 Points to confirm in the data before registration:
 
-- Public AACR Project GENIE BPC Prostate documentation reports an adult age range of **37 to 88
-  years at sequencing** (an earlier draft note citing 18 to 56 years came from an early-onset breast
-  cohort summary); verify exact age quantiles in `scripts/02_feasibility.R`.
+- Two official documents disagree on age at sequencing. The
+  [release summary](https://www.aacr.org/wp-content/uploads/2026/03/20260313_Prostate-1.0-public_preview_graphics.pdf)
+  reports **37 to 88 years**. The analytic data guide lists 18 to 56 as an eligibility criterion, the same
+  wording as in the breast cancer guide, so it may be a copying error. `scripts/02_feasibility.R` reports the
+  5th, 50th and 95th percentiles, which will settle it.
 - Sequencing dates run from 2013 to 2018, so treatment patterns predate current practice.
 - Coded values and column names, using `scripts/01_check_data.R`.
 
@@ -64,17 +66,24 @@ start of the first regimen containing abiraterone, enzalutamide, apalutamide or 
 4. At least one sequencing report with a date, issued before death
 5. Alive and under follow-up after cohort entry (**defines the Primary Cohort for Objective 1**)
 6. Sequenced specimen collected on or before time zero
-7. *TP53*, *PTEN* and *RB1* all evaluable on that baseline specimen (**defines the Genomic Subcohort for Objective 2**)
+7. *TP53*, *PTEN* and *RB1* all evaluable on that baseline specimen
+8. Alive and under follow-up after the report of that specimen (**defines the Genomic Subcohort for Objective 2**)
 
 Rules 1 to 5 define the **Primary Cohort**: because Objective 1 does not depend on baseline gene status,
 it retains patients whose delayed sequencing came from a post-ARPI metastatic biopsy or a targeted panel
-without copy-number calls. Rules 6 and 7 narrow the Primary Cohort to the **Genomic Subcohort** so that
+without copy-number calls. Rules 6 to 8 narrow the Primary Cohort to the **Genomic Subcohort** so that
 alterations arising under ARPI pressure are not misclassified as baseline.
 
-**Cohort entry:** the later of time zero and the patient's **earliest** valid GENIE sequencing report
-for the index cancer (`entry = max(0, first_report_day - arpi_start_day)`), held identical across both
-the Primary Cohort and the Genomic Subcohort because the patient became observable in GENIE at that
-first report.
+**Cohort entry:** the later of time zero and the report that made the patient eligible for that cohort.
+
+| Cohort | Report that starts observation |
+| :-- | :-- |
+| Primary Cohort | The earliest valid report for the index cancer |
+| Genomic Subcohort | The earliest report evaluable for the three genes, on a baseline specimen |
+
+The two can differ. A patient whose first panel did not cover the three genes joins the subcohort only if
+alive at a later, evaluable report. Counting from the first report would add immortal time. The feasibility
+step reports how many patients this affects.
 
 ## 5. Exposure
 
@@ -114,15 +123,23 @@ Number of altered genes: 0, 1, or 2 or more, analysed as a linear term.
    published bias in stage IV lung or colorectal cancer ([REPLICATION.md](REPLICATION.md)).
 1. **Primary (on the full Primary Cohort).** Difference in median OS, naive minus adjusted, with a 95%
    percentile interval from 1,000 patient-level bootstrap samples. The smallest risk set before the
-   median (`min_risk_set`) is reported alongside each left-truncated Kaplan-Meier estimate to flag
-   potential small early risk-set instability (Backenroth et al. 2022).
+   median (`min_risk_set`) is reported alongside each left-truncated Kaplan-Meier estimate, because an
+   estimate that rests on few patients is unstable.
 2. **Key secondary (on the Genomic Subcohort).** Cox model stratified by institution, with age, stage IV
    at diagnosis, earlier docetaxel and liver metastasis. The result is the ratio of naive to adjusted HR
    per altered gene, with a 95% bootstrap interval. The HR has changed if that interval excludes 1. Both
    HRs are reported.
-3. **Independence of entry.** Entry time is added to the adjusted model. Because the test has limited
-   power, a non-significant result is not taken as proof. If the adjusted and
-   sequenced-before-treatment estimates disagree, both are reported and neither is preferred.
+3. **Independence of entry.** Checked in each cohort, for the assumption that its analysis makes.
+   - *Primary Cohort:* entry time alone in a Cox model, because the adjusted Kaplan-Meier curve assumes
+     independence without covariates. Violation is plausible here: this cohort keeps patients biopsied after
+     treatment started, often because the disease progressed.
+   - *Genomic Subcohort:* entry time added to the adjusted model, given genes and covariates.
+
+   In another clinico-genomic database this assumption did not hold, although the adjusted curve agreed with
+   that of all patients until about the median (Backenroth et al. 2022). Estimates beyond the median are
+   therefore not interpreted if the test suggests dependence. The test has limited power, so a non-significant
+   result is not taken as proof. If the adjusted and sequenced-before-treatment estimates disagree, both are
+   reported and neither is preferred.
 4. **Proportional hazards.** Scaled Schoenfeld residuals. If violated, period-specific HRs are shown.
 5. **Sensitivity.** No covariates; adding log PSA; no earlier docetaxel; no earlier masked regimen;
    *TP53* truncating variants only; specimens at any time; secondary outcomes.
@@ -147,7 +164,7 @@ abstract does not define "alteration", and prevalence may be higher in treated m
 
 If the rule fails, the key secondary objective is dropped or redefined before any outcome is examined
 by gene status. The primary objective continues, because it does not depend on gene status. In that case the
-code analyses it alone. The independence test is not available then, because it needs the genes in the model.
+code analyses it alone, together with its own independence test.
 
 ## 9. Limitations known in advance
 

@@ -21,6 +21,18 @@ test_that("the entry test detects dependence and tolerates independence", {
   expect_lt(mean(p < 0.05), 0.13)
 })
 
+test_that("the marginal entry test needs no gene status and behaves like the adjusted one", {
+  set.seed(3)
+  no_genes <- function(...) {
+    d <- simulate_times(...)
+    d$n_altered <- NULL
+    d
+  }
+  expect_lt(test_independent_entry(no_genes(5000, entry_effect = log(1.5)), marginal = TRUE)$p, 0.001)
+  p <- replicate(100, test_independent_entry(no_genes(300), marginal = TRUE)$p)
+  expect_lt(mean(p < 0.05), 0.13)
+})
+
 test_that("required events and detectable hazard ratio are inverse of each other", {
   events <- required_events(0.5, hr = 1.5)
   expect_equal(events, ceiling((qnorm(.975) + qnorm(.8))^2 / (0.5 * log(1.5)^2 * 0.9)))

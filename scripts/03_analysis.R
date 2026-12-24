@@ -29,6 +29,14 @@ if (decision == "decision: NO-GO") {
   save_csv(result, private, "primary_objective_only.csv")
   cat("NO-GO: only the primary objective is analysed (full primary cohort). Median survival in months:\n")
   print(result, row.names = FALSE, digits = 3)
+  independence <- test_independent_entry(p, marginal = TRUE)
+  medians <- median_table(primary_groups(p))
+  save_csv(independence, private, "primary_independence.csv")
+  save_csv(medians, private, "primary_medians.csv")
+  cat("\nIs entry related to survival? Hazard ratio per year of delay:\n")
+  print(independence, row.names = FALSE, digits = 3)
+  cat("\nMedians in days. The group sequenced before ARPI has no delayed entry:\n")
+  print(medians, row.names = FALSE, digits = 3)
   quit(status = 0)
 }
 
@@ -42,17 +50,15 @@ primary <- do.call(rbind, lapply(methods, function(m) label(m, summarise_cox(fit
 #    Is the adjustment trustworthy?
 n_boot <- as.integer(Sys.getenv("N_BOOT", "1000"))
 bias <- bootstrap_bias(d, COVARIATES, n_boot = n_boot, primary_d = p)
-independence <- test_independent_entry(d, COVARIATES)
-groups <- c(
-  list("Primary cohort" = p, "Genomic subcohort" = d),
-  split(d, factor(d$n_altered, 0:2, c("None", "One", "Two or more")))
+independence <- rbind(
+  cbind(cohort = "Primary, entry alone", test_independent_entry(p, marginal = TRUE)),
+  cbind(cohort = "Genomic, given genes and covariates", test_independent_entry(d, COVARIATES))
 )
-medians <- do.call(rbind, lapply(names(groups), function(g) {
-  rbind(
-    data.frame(altered_genes = g, method = "naive", t(median_survival(groups[[g]], FALSE))),
-    data.frame(altered_genes = g, method = "adjusted", t(median_survival(groups[[g]], TRUE)))
-  )
-}))
+medians <- median_table(c(
+  primary_groups(p),
+  list("Genomic subcohort" = d),
+  split(d, factor(d$n_altered, 0:2, c("No altered gene", "One", "Two or more")))
+))
 proportional <- survival::cox.zph(fit_cox(d, "adjusted", COVARIATES))$table
 
 # 3. Sensitivity analyses, all with the adjusted model.

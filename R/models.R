@@ -50,14 +50,34 @@ median_survival <- function(d, adjusted = TRUE) {
 #' tumors are simply sequenced later, entry and survival are associated overall although the model
 #' is valid. A non-significant result is weak reassurance, because power is limited
 #' (docs/SIMULATION_STUDY.md, scenario C).
-test_independent_entry <- function(d, covariates = character()) {
+#'
+#' @param marginal TRUE tests entry time alone. That is what an adjusted Kaplan-Meier curve assumes, so
+#'   it is the right check for the primary objective, and it needs no gene status.
+test_independent_entry <- function(d, covariates = character(), marginal = FALSE) {
   d$entry_years <- d$entry / 365.25
   if (stats::sd(d$entry_years) == 0) {
     return(data.frame(hr_per_year = NA, lower = NA, upper = NA, p = NA))
   }
-  fit <- fit_cox(d, "adjusted", c("n_altered", covariates), exposure = "entry_years")
+  if (marginal) d$site <- "all"
+  given <- if (marginal) character() else c("n_altered", covariates)
+  fit <- fit_cox(d, "adjusted", given, exposure = "entry_years")
   s <- summarise_cox(fit, "entry_years")
   data.frame(hr_per_year = s$hr, lower = s$lower, upper = s$upper, p = s$p)
+}
+
+#' Medians with and without the adjustment, one pair of rows per group.
+median_table <- function(groups) {
+  do.call(rbind, lapply(names(groups), function(g) {
+    rbind(
+      data.frame(group = g, method = "naive", t(median_survival(groups[[g]], FALSE))),
+      data.frame(group = g, method = "adjusted", t(median_survival(groups[[g]], TRUE)))
+    )
+  }))
+}
+
+#' Primary cohort, and the part of it sequenced before treatment, which has no delayed entry.
+primary_groups <- function(p) {
+  list("Primary cohort" = p, "Primary, sequenced before ARPI" = p[p$entry == 0, ])
 }
 
 #' Patient-level bootstrap of what changes when delayed entry is taken into account.

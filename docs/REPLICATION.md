@@ -7,7 +7,7 @@ trusted. This step runs **before** the prostate outcome analysis.
 `N = 659`) **verified on 2026-12-22**: `38.1` months unadjusted vs `25.1` months adjusted,
 overestimation **`13.0` months** (95% bootstrap CI `9.2` to `16.1`, `425` deaths, `min_risk_set = 27`;
 published: **`13.0` months**, verdict `REPRODUCED`). Full release-to-cohort replication (Option 1,
-from raw GENIE BPC CRC/NSCLC files) remains pending data access.
+from raw GENIE BPC CRC/NSCLC files) has not been run yet.
 
 ## Targets
 

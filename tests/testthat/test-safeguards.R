@@ -67,7 +67,9 @@ test_that("real data cannot be analysed without a feasibility decision and a reg
   Sys.setenv(N_BOOT = "20")
   expect_match(paste(run("scripts/03_analysis.R"), collapse = " "), "only the primary objective")
   if (is.na(old_boot)) Sys.unsetenv("N_BOOT") else Sys.setenv(N_BOOT = old_boot)
-  expect_setequal(list.files(private), c("decision.txt", "primary_objective_only.csv"))
+  expect_setequal(list.files(private), c(
+    "decision.txt", "primary_objective_only.csv", "primary_independence.csv", "primary_medians.csv"
+  ))
 })
 
 test_that("simulated and real records cannot be mixed", {

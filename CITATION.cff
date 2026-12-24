@@ -8,9 +8,12 @@ authors:
     orcid: "https://orcid.org/0009-0007-1405-6805"
 license: MIT
 repository-code: "https://github.com/mdgasgatehuintle/prostate-rwe-delayed-entry"
-doi: "10.5281/zenodo.25554102"
-version: 0.3.0
-date-released: "2026-12-22"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25554102"
+    description: "Archived version 0.3.0"
+version: 0.3.1
+date-released: "2026-12-23"
 abstract: >-
   Protocol, code and simulation study to measure how much ignoring delayed entry changes survival
   estimates in real-world clinico-genomic prostate cancer data. Contains no patient data.

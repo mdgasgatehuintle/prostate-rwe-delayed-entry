@@ -36,11 +36,14 @@ health records using PRISSMM and tumor sequencing.
 **7. Access.** Synapse `syn73719283`. AACR has announced a move away from Synapse on 2026-12-31. **[FIX]** New
 location.
 
-**8. Access dates.** Not accessed at the time of writing (2026-12-22). **[FIX]** Date for each author.
+**8. Access dates.** Downloaded by A. Gasga Tehuintle by 2026-12-23. **[FIX]** Exact date, release version, and
+what had been looked at before registering: file names, columns, counts, or outcomes. Date for each co-author.
 
 **9. Data collection.** Routine care at DFCI, MSK, UHN and VICC, sequencing from 2013 to 2018. Academic centers
 and patients selected for sequencing, so not representative of all patients. Public AACR GENIE BPC Prostate
-documentation reports ages of 37 to 88 years at sequencing (to be confirmed in feasibility quantiles).
+documents disagree on age at sequencing: 37 to 88 years in the
+[release summary](https://www.aacr.org/wp-content/uploads/2026/03/20260313_Prostate-1.0-public_preview_graphics.pdf),
+18 to 56 in the data guide. **[FIX]** Report the percentiles from the feasibility step.
 
 **10. Codebook.** GENIE BPC Prostate v1.0-public Analytic Data Guide (AACR, 2026).
 
@@ -51,18 +54,19 @@ documentation reports ages of 37 to 88 years at sequencing (to be confirmed in f
 **12. Measured variables.**
 
 - Outcome: OS from ARPI start (`tt_os_g_days`, `os_g_status`).
-- Entry: the later of ARPI start and the patient's earliest valid GENIE sequencing report for the index cancer.
+- Entry: the later of ARPI start and the report that made the patient eligible: the earliest valid report for Q1,
+  and the earliest report evaluable for the three genes for Q2.
 - Exposure (Genomic Subcohort): number of altered genes (0, 1, 2 or more), linear. Definitions in PROTOCOL section 5.
 - Covariates: age at ARPI start, stage IV at diagnosis, earlier docetaxel, liver metastasis. Stratified by
   institution.
 
 **13. Inclusion, exclusion and sample size.** PROTOCOL section 4 defines two nested populations: the Primary
 Cohort for Q1 (rules 1-5, without excluding post-ARPI biopsies or panels lacking copy-number calls) and the
-Genomic Subcohort for Q2 (rules 6-7, baseline specimen and all three genes evaluable). At most 1,116 patients;
+Genomic Subcohort for Q2 (rules 6-8, baseline specimen and all three genes evaluable). At most 1,116 patients;
 eligible counts are reported by the feasibility step without relating outcomes to gene status.
 
-**14. Missing data.** Unknown until access. Patients without a date, survival time or evaluable genes are excluded
-and counted. A gene not covered by the panel is "not evaluable", never "not altered". PSA is used only in a
+**14. Missing data.** Unknown until the feasibility step. Patients without a date, survival time or evaluable genes
+are excluded and counted. A gene not covered by the panel is "not evaluable", never "not altered". PSA is used only in a
 sensitivity analysis.
 
 **15. Outliers.** None removed. Impossible values, such as follow-up ending before entry, are excluded and counted.
@@ -75,7 +79,9 @@ sensitivity analysis.
 
 **18. Prior knowledge.** The author has read the public data guide and knows of:
 
-- Brown et al. 2022, which reports the bias in lung and colorectal cohorts of the same consortium.
+- Brown et al. 2022, which reports the bias in lung and colorectal cohorts of the same consortium. The author
+  reproduced its colorectal estimate from the table posted with the article ([REPLICATION.md](REPLICATION.md)).
+- Backenroth et al. 2022, in which delayed entry was not independent of survival in another database.
 - Abstract A013, "Genomic prognostic biomarkers in prostate cancer from the AACR GENIE cohort" (*Cancer Res*
   2026;86(2_Suppl):A013). It used **this same dataset** (1,114 patients). Univariable HRs for OS: *TP53* 2.6,
   *PTEN* 2.4, *RB1* 4.1, all three 9.0. Prevalences: *TP53* 25%, *PTEN* 15%, *RB1* 4%. The author therefore knows
@@ -104,8 +110,8 @@ needed.
 changed if the 95% bootstrap interval of the ratio excludes 1. Each question has one main test. Other analyses are
 reported without claims of significance, except single-gene models, which use Holm correction.
 
-**23. If assumptions fail.** Independence of entry: tested, and compared with patients sequenced before treatment. If
-the two disagree, both are reported and neither is preferred. Non-proportional hazards: period-specific HRs. If the
+**23. If assumptions fail.** Independence of entry: tested in both cohorts, and compared with patients sequenced
+before treatment. If dependence is suggested, survival beyond the median is not interpreted. If the estimates disagree, both are reported and neither is preferred. Non-proportional hazards: period-specific HRs. If the
 feasibility rule fails, Q2 is dropped or redefined before any outcome is examined by gene status.
 
 **24. Robustness.** Sensitivity analyses in PROTOCOL section 7. As a positive control, the same estimators must first
